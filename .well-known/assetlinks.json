@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.kscsp1.twa",
+        "sha256_cert_fingerprints": ["B0:E1:C4:29:13:C8:CE:E3:16:C7:5F:9E:CA:45:88:84:8F:A8:55:75:E1:7F:FA:04:73:A0:25:39:A3:AD:74:5F"]
+      }
+    }]
