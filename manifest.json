@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Laporan Harian KSCS Paket 1",
+  "short_name": "Harian KSCS P1",
+  "description": "Aplikasi pelaporan harian pengawas pekerjaan KSCS Paket 1",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B3A63",
+  "theme_color": "#0F4C81",
+  "lang": "id",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
