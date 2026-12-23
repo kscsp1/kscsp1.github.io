@@ -54,6 +54,8 @@
 
   <datalist id="dl-jenis"><template x-for="j in jenis" :key="j.id"><option :value="j.nama"></option></template></datalist>
 
+  <datalist id="dl-pekerjaan"><option value="Pembesian"></option><option value="Bekisting"></option><option value="Pengecoran"></option><option value="Pengecoran kolom"></option><option value="Pengecoran balok"></option><option value="Pengecoran pelat lantai"></option><option value="Galian"></option><option value="Timbunan"></option><option value="Pemancangan"></option><option value="Pemasangan pipa"></option><option value="Pengelasan"></option><option value="Hydrotest"></option></datalist>
+
   <!-- ================= PRATINJAU PDF ================= -->
   <div x-show="preview" class="fixed inset-0 z-[45] bg-slate-800 flex flex-col" @keydown.escape.window="tutupPreview()">
     <div class="flex items-center gap-2 px-3 py-2.5 bg-[#0B3A63] text-white shadow">
@@ -233,10 +235,7 @@
 
           <div class="card space-y-3">
             <div class="flex items-center gap-2.5"><div class="sec-ic bg-blue-50 text-blue-700"><i class="ti ti-info-circle"></i></div><p class="font-bold">Informasi umum</p></div>
-            <div class="grid sm:grid-cols-2 gap-3">
-              <div><label class="lbl">Tanggal</label><input type="date" class="inp" x-model="form.tanggal"></div>
-              <div><label class="lbl">Lokasi (opsional)</label><input class="inp" x-model="form.lokasi" placeholder="Trase, Jembatan JB-03"></div>
-            </div>
+            <div><label class="lbl">Tanggal</label><input type="date" class="inp" x-model="form.tanggal"></div>
             <div>
               <label class="lbl">Cuaca</label>
               <div class="space-y-2">
@@ -267,29 +266,38 @@
             </div>
           </div>
 
-          <template x-for="(k,ki) in form.kegiatan" :key="k._key">
+          <template x-for="(g,gi) in form.grup" :key="g._key">
             <div class="card space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5"><div class="sec-ic bg-teal-50 text-teal-700 font-extrabold text-sm" x-text="ki+1"></div><div><p class="font-bold leading-tight">Kegiatan</p><p class="text-xs text-slate-500" x-text="k.jenisNama || 'pilih jenis pekerjaan'"></p></div></div>
-                <button type="button" class="text-red-600 text-sm" @click="hapusKegiatan(ki)"><i class="ti ti-trash"></i> Hapus</button>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0"><div class="sec-ic bg-teal-50 text-teal-700"><i class="ti ti-map-pin"></i></div><div class="min-w-0"><p class="font-bold leading-tight truncate" x-text="g.nama || ('Lokasi ' + (gi+1))"></p><p class="text-xs text-slate-500" x-text="g.items.length + ' pekerjaan'"></p></div></div>
+                <button type="button" class="text-red-600 text-sm whitespace-nowrap" x-show="form.grup.length>1" @click="hapusLokasi(gi)"><i class="ti ti-trash"></i> Hapus lokasi</button>
               </div>
               <div>
-                <label class="lbl">Jenis pekerjaan</label>
-                <input class="inp" x-model="k.jenisNama" list="dl-jenis" autocomplete="off" placeholder="Ketik jenis pekerjaan, mis. Pekerjaan Jembatan">
+                <label class="lbl">Lokasi pekerjaan</label>
+                <input class="inp" x-model="g.nama" list="dl-jenis" autocomplete="off" placeholder="Ketik lokasi, mis. Boosterpump">
                 <div class="flex flex-wrap gap-1.5 mt-2" x-show="jenis.length">
                   <template x-for="j in jenis" :key="j.id">
-                    <button type="button" @click="k.jenisNama = j.nama"
+                    <button type="button" @click="g.nama = j.nama"
                       class="text-xs px-2.5 py-1 rounded-full border transition"
-                      :class="(k.jenisNama||'').trim().toLowerCase()===j.nama.toLowerCase() ? 'bg-[#0F4C81] text-white border-[#0F4C81]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0F4C81]'"
+                      :class="(g.nama||'').trim().toLowerCase()===j.nama.toLowerCase() ? 'bg-[#0F4C81] text-white border-[#0F4C81]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0F4C81]'"
                       x-text="j.nama"></button>
                   </template>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-1">Ketik bebas atau ketuk salah satu pilihan. Jenis baru otomatis tersimpan sebagai pilihan.</p>
+                <p class="text-[11px] text-slate-400 mt-1">Cukup diisi sekali untuk semua pekerjaan di lokasi ini. Lokasi baru otomatis tersimpan sebagai pilihan.</p>
               </div>
-              <div><label class="lbl">Lokasi / STA</label><input class="inp" x-model="k.sta" placeholder="STA 5+300"></div>
-              <div><label class="lbl">Judul kegiatan</label><input class="inp" x-model="k.judul" placeholder="Pressure release hydrotest SN 88"></div>
+
+              <template x-for="(k,ki) in g.items" :key="k._key">
+              <div class="border border-slate-200 rounded-2xl p-3 space-y-3 bg-slate-50/60">
+              <div class="flex items-center justify-between">
+                <p class="font-semibold text-sm text-[#0F4C81]" x-text="'Pekerjaan ' + (ki+1)"></p>
+                <button type="button" class="text-red-600 text-sm" x-show="g.items.length>1" @click="hapusPekerjaan(g,ki)"><i class="ti ti-trash"></i> Hapus</button>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div><label class="lbl">Nama pekerjaan</label><input class="inp" x-model="k.judul" list="dl-pekerjaan" autocomplete="off" placeholder="Mis. Pembesian, Pengecoran kolom"></div>
+                <div><label class="lbl">Grid / STA / bagian (opsional)</label><input class="inp" x-model="k.sta" placeholder="Mis. Grid A1 s/d A5"></div>
+              </div>
               <div><label class="lbl">Uraian progres (satu poin per baris)</label>
-                <textarea class="inp" rows="4" x-model="k.uraian" placeholder="Hydrotest pipa spool SN 88 dimulai pukul 09.40 WIB...&#10;Pembacaan manometer menunjukkan 16 bar..."></textarea></div>
+                <textarea class="inp" rows="3" x-model="k.uraian" placeholder="Pengecoran dimulai pukul 09.40 WIB...&#10;Volume beton 12 m3, slump 12 cm..."></textarea></div>
               <div>
                 <label class="lbl">Foto dokumentasi</label>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -309,9 +317,12 @@
                   </label>
                 </div>
               </div>
+              </div>
+              </template>
+              <button type="button" class="btn w-full !border-dashed !border-[#0F4C81]/40 text-[#0F4C81]" @click="g.items.push(pekerjaanKosong())"><i class="ti ti-plus"></i> <span class="truncate" x-text="'Tambah pekerjaan di ' + (g.nama || 'lokasi ini')"></span></button>
             </div>
           </template>
-          <button type="button" class="btn w-full !border-dashed !border-2 !border-slate-300 !bg-transparent !py-4 text-slate-600" @click="tambahKegiatan()"><i class="ti ti-plus"></i> Tambah kegiatan</button>
+          <button type="button" class="btn w-full !border-dashed !border-2 !border-slate-300 !bg-transparent !py-4 text-slate-600" @click="form.grup.push(lokasiKosong())"><i class="ti ti-map-pin-plus"></i> Tambah lokasi lain</button>
 
           <div class="card space-y-3">
             <div class="flex items-center justify-between">
@@ -369,10 +380,12 @@
                 <p x-show="detail.lokasi"><span class="text-slate-500">Lokasi:</span> <span x-text="detail.lokasi"></span></p>
               </div>
 
-              <template x-for="(k,ki) in detail.kegiatan" :key="ki">
-                <div class="card space-y-2">
-                  <p class="text-xs text-blue-700 font-medium" x-text="k.jenisNama + (k.sta ? ' · ' + k.sta : '')"></p>
-                  <p class="font-semibold" x-text="k.judul"></p>
+              <template x-for="(g,gi) in kelompokLokasi(detail.kegiatan)" :key="gi">
+                <div class="card space-y-3">
+                <p class="font-bold text-[#0F4C81]"><i class="ti ti-map-pin"></i> <span x-text="g.nama || 'Lokasi belum diisi'"></span></p>
+                <template x-for="(k,ki) in g.items" :key="ki">
+                <div class="space-y-2 border-t pt-3">
+                  <p class="font-semibold" x-text="k.judul + (k.sta ? ', ' + k.sta : '')"></p>
                   <ul class="list-disc ml-5 text-sm space-y-1">
                     <template x-for="b in (k.uraian||'').split(/\n+/).filter(s=>s.trim())"><li x-text="b.replace(/^[\s•\-*]+/,'')"></li></template>
                   </ul>
@@ -381,6 +394,8 @@
                       <figure class="border rounded-xl overflow-hidden"><img :src="f.thumb" class="w-full aspect-[4/3] object-cover bg-slate-100"><figcaption class="text-xs p-2 italic" x-text="f.deskripsi"></figcaption></figure>
                     </template>
                   </div>
+                </div>
+                </template>
                 </div>
               </template>
 
@@ -454,9 +469,9 @@
 
         <!-- ================= JENIS PEKERJAAN ================= -->
         <section x-show="page==='jenis'" class="space-y-3">
-          <div class="card !bg-gradient-to-r from-blue-50 to-teal-50 text-sm text-slate-600 flex gap-2"><i class="ti ti-info-circle text-lg text-[#0F4C81]"></i><span>Daftar ini hanya <b>pilihan cepat</b>. Di form laporan, jenis pekerjaan bisa diketik bebas. Jenis baru yang diketik otomatis masuk ke daftar ini.</span></div>
+          <div class="card !bg-gradient-to-r from-blue-50 to-teal-50 text-sm text-slate-600 flex gap-2"><i class="ti ti-info-circle text-lg text-[#0F4C81]"></i><span>Daftar ini hanya <b>pilihan cepat</b>. Di form laporan, lokasi bisa diketik bebas. Lokasi baru yang diketik otomatis masuk ke daftar ini.</span></div>
           <div class="card flex gap-2">
-            <input class="inp" x-model="jenisBaru" placeholder="Nama jenis pekerjaan baru (mis. Pekerjaan Chamber)" @keydown.enter="simpanJenis()">
+            <input class="inp" x-model="jenisBaru" placeholder="Nama lokasi baru (mis. Boosterpump)" @keydown.enter="simpanJenis()">
             <button class="btn btn-p" @click="simpanJenis()"><i class="ti ti-plus"></i></button>
           </div>
           <div class="card !p-0 divide-y">
@@ -650,13 +665,13 @@ function app() {
     back(fromPop = false) { const p = this.riwayat.pop() || 'beranda'; this.go(p, false); },
     judulHalaman() {
       return { beranda: 'Beranda', form: (this.form && this.form.id ? 'Edit laporan' : 'Laporan harian baru'), detail: 'Detail laporan',
-        arsip: 'Arsip bulanan', menu: 'Menu', proyek: 'Data proyek', jenis: 'Jenis pekerjaan', petugas: 'Petugas', profil: 'Profil & TTD' }[this.page];
+        arsip: 'Arsip bulanan', menu: 'Menu', proyek: 'Data proyek', jenis: 'Lokasi pekerjaan', petugas: 'Petugas', profil: 'Profil & TTD' }[this.page];
     },
     menuItems() {
       const m = [{ page: 'profil', label: 'Profil & tanda tangan digital', icon: 'ti-signature' }];
       if (this.user.role === 'admin') m.unshift(
         { page: 'proyek', label: 'Data proyek', icon: 'ti-building' },
-        { page: 'jenis', label: 'Jenis pekerjaan', icon: 'ti-list-details' },
+        { page: 'jenis', label: 'Lokasi pekerjaan', icon: 'ti-map-pin' },
         { page: 'petugas', label: 'Petugas & hak akses', icon: 'ti-users' });
       return m;
     },
@@ -672,22 +687,37 @@ function app() {
     },
 
     // ---------------- FORM ----------------
-    kegiatanKosong() { return { _key: Math.random(), jenisId: '', jenisNama: '', sta: '', judul: '', uraian: '', foto: [] }; },
+    // Form disusun per lokasi (grup) berisi banyak pekerjaan. Saat disimpan, tiap pekerjaan
+    // membawa nama lokasinya di jenisNama, sesuai format database dan pengelompokan PDF.
+    pekerjaanKosong() { return { _key: Math.random(), jenisId: '', jenisNama: '', sta: '', judul: '', uraian: '', foto: [] }; },
+    lokasiKosong() { return { _key: Math.random(), nama: '', items: [this.pekerjaanKosong()] }; },
+    kelompokLokasi(kegiatan) {
+      const grup = [];
+      (kegiatan || []).forEach(k => {
+        const nama = (k.jenisNama || '').trim();
+        let g = grup.find(x => x.nama.toLowerCase() === nama.toLowerCase());
+        if (!g) { g = { _key: Math.random(), nama, items: [] }; grup.push(g); }
+        g.items.push(k);
+      });
+      return grup;
+    },
     laporanBaru() {
       if (!['pengawas','admin'].includes(this.user.role)) { this.notify('Hanya pengawas/direksi teknis yang membuat laporan.', true); return; }
       const ketua = this.petugas.filter(p => p.role === 'ketua'), ppk = this.petugas.filter(p => p.role === 'ppk');
       this.form = { id: '', tanggal: todayIso(), lokasi: '', cuaca: [{ kondisi: 'cerah', jam: '' }],
         ketuaId: ketua.length === 1 ? ketua[0].id : '', ppkId: ppk.length === 1 ? ppk[0].id : '',
-        kegiatan: [this.kegiatanKosong()], temuan: [], catatan: '', catatanRevisi: '' };
+        grup: [this.lokasiKosong()], temuan: [], catatan: '', catatanRevisi: '' };
       this.go('form');
     },
     editLaporan() {
       const d = JSON.parse(JSON.stringify(this.detail));
       d.kegiatan.forEach(k => k._key = Math.random());
+      d.grup = this.kelompokLokasi(d.kegiatan); delete d.kegiatan;
+      if (!d.grup.length) d.grup.push(this.lokasiKosong());
       this.form = d; this.go('form');
     },
-    tambahKegiatan() { this.form.kegiatan.push(this.kegiatanKosong()); },
-    hapusKegiatan(i) { if (confirm('Hapus kegiatan ini beserta fotonya?')) this.form.kegiatan.splice(i, 1); },
+    hapusLokasi(i) { if (confirm('Hapus lokasi ini beserta semua pekerjaan dan fotonya?')) this.form.grup.splice(i, 1); },
+    hapusPekerjaan(g, i) { if (confirm('Hapus pekerjaan ini beserta fotonya?')) g.items.splice(i, 1); },
     async tambahFoto(ev, k) {
       const files = Array.from(ev.target.files || []); ev.target.value = '';
       for (const file of files) {
@@ -706,10 +736,10 @@ function app() {
     validasiForm(kirim) {
       const f = this.form;
       if (!f.tanggal) return 'Tanggal wajib diisi.';
-      if (f.kegiatan.some(k => k.foto.some(x => x.uploading))) return 'Tunggu hingga semua foto selesai diunggah.';
+      if (f.grup.some(g => g.items.some(k => k.foto.some(x => x.uploading)))) return 'Tunggu hingga semua foto selesai diunggah.';
       if (kirim) {
-        if (!f.kegiatan.length) return 'Isi minimal 1 kegiatan.';
-        if (f.kegiatan.some(k => !(k.jenisNama||'').trim() || !(k.judul||'').trim())) return 'Setiap kegiatan wajib punya jenis pekerjaan dan judul.';
+        if (f.grup.some(g => !(g.nama||'').trim())) return 'Nama lokasi pekerjaan wajib diisi.';
+        if (f.grup.some(g => g.items.some(k => !(k.judul||'').trim()))) return 'Setiap pekerjaan wajib punya nama pekerjaan.';
         if (!f.ketuaId || !f.ppkId) return 'Pilih Ketua Direksi dan PPK.';
         if (!this.user.punyaTtd) return 'Unggah TTD digital Anda dulu di menu Profil.';
       }
@@ -720,9 +750,16 @@ function app() {
       let idTersimpan = '';
       await this.busy(kirim ? 'Menyimpan & mengirim...' : 'Menyimpan...', async () => {
         const data = JSON.parse(JSON.stringify(this.form));
+        // nama lokasi yang sama (beda huruf besar/kecil) disatukan
+        const namaBaku = {};
+        data.kegiatan = data.grup.flatMap(g => {
+          const n = (g.nama || '').trim(); const nama = namaBaku[n.toLowerCase()] = namaBaku[n.toLowerCase()] || n;
+          return g.items.map(k => ({ ...k, jenisNama: nama }));
+        });
+        delete data.grup;
+        data.lokasi = Object.values(namaBaku).filter(Boolean).join(', ');
         data.kegiatan.forEach(k => {
           delete k._key;
-          k.jenisNama = (k.jenisNama || '').trim();
           k.jenisId = (this.jenis.find(j => j.nama.toLowerCase() === k.jenisNama.toLowerCase()) || {}).id || '';
           k.foto = k.foto.map(f => ({ fileId: f.fileId, deskripsi: f.deskripsi }));
         });
@@ -731,7 +768,7 @@ function app() {
         idTersimpan = r.id;
         if (!lalu) this.notify(kirim ? 'Laporan terkirim ke Ketua Direksi' : 'Draft tersimpan');
         this.riwayat = []; await this.bukaDetail(r.id, false);
-        this.muatMaster().catch(() => {});   // perbarui daftar jenis pekerjaan
+        this.muatMaster().catch(() => {});   // perbarui daftar lokasi
       }).catch(() => {});
       if (idTersimpan && lalu === 'pratinjau') await this.pratinjauPdf(idTersimpan);
     },
